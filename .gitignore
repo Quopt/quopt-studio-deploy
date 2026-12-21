@@ -1,0 +1,9 @@
+# Never commit secrets or local settings
+.env
+.env.*
+*.pem
+*.key
+*.crt
+.DS_Store
+Thumbs.db
+build/

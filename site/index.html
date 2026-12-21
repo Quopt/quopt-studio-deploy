@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<!-- Copyright (C) 2026 Quopt IT Services B.V. SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Quopt-Commercial. Dual licensed: AGPL-3.0 or a commercial licence, see LICENSING.md. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quopt Studio: statistics and simulation in your browser</title>
+<meta name="description" content="Quopt Studio runs statistics, simulation models and data analysis in your browser, with an optional language model on your own computer. Experimental.">
+<link rel="stylesheet" href="landing.css">
+<link rel="icon" href="app/icon.svg" type="image/svg+xml">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <a class="brand" href="./"><span class="sr">Quopt Studio, home</span><span class="lq" aria-hidden="true">Q</span><span class="lw" aria-hidden="true"><b>QUOPT</b><i><span>S</span><span>T</span><span>U</span><span>D</span><span>I</span><span>O</span></i></span></a>
+  <nav aria-label="Main">
+    <a href="#demos">Demos</a>
+    <a href="#how">How it works</a>
+    <a href="#laptop">Set up your computer</a>
+    <a href="app/workspace.html">Open the app</a>
+  </nav>
+</header>
+<main id="main">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="logo" role="img" aria-label="Quopt Studio"><span class="lq" aria-hidden="true">Q</span><span class="lw" aria-hidden="true"><b>QUOPT</b><i><span>S</span><span>T</span><span>U</span><span>D</span><span>I</span><span>O</span></i></span></div>
+    <h1 id="hero-title">Statistics and simulation in your browser</h1>
+    <p class="lead">Open a model, run it and ask why the numbers come out as they do. Your data stays on your computer: Python and the language model run in your browser.</p>
+    <p class="exp" role="note"><strong>Experimental.</strong> Quopt Studio is experimental software. Results can be wrong: check every number that matters against another source or method before you use it.</p>
+    <p><a class="button" href="app/workspace.html">Open Quopt Studio</a></p>
+  </section>
+
+  <section id="demos" aria-labelledby="demos-title">
+    <h2 id="demos-title">Try a demo</h2>
+    <p>Each demo opens in the app and runs with one click on <em>Run model</em>.</p>
+    <ul class="demos">
+      <li><a href="app/workspace.html?model=models/epidemic_sd.qs">Epidemic with a behavioural response</a><span>System dynamics: how fear of infection bends the curve.</span></li>
+      <li><a href="app/workspace.html?model=models/bathtub_sd.qs">Bathtub: when is it full?</a><span>Stocks and flows in their simplest form.</span></li>
+      <li><a href="app/workspace.html?model=models/rabbits_foxes_sd.qs">Rabbits and foxes</a><span>Predator and prey cycles.</span></li>
+      <li><a href="app/workspace.html?model=models/world3.qs">World3: the Limits to Growth model (1974)</a><span>The classic world model with its scenarios.</span></li>
+      <li><a href="app/workspace.html?model=models/clinic_des.qs">Walk-in clinic</a><span>Discrete events: one day, and 20 days with a 95 % interval.</span></li>
+      <li><a href="app/workspace.html?model=models/supermarket_des.qs">Supermarket checkout on Saturday</a><span>Queues, tills and waiting times.</span></li>
+      <li><a href="app/workspace.html?model=models/labour_market.qs">The labour market as a Markov chain</a><span>Moves between work, unemployment and inactivity.</span></li>
+      <li><a href="app/workspace.html?model=models/penguins.qs">Palmer penguins</a><span>Groups, tests and a paradox.</span></li>
+      <li><a href="app/workspace.html?model=models/anscombe.qs">Anscombe's quartet</a><span>Same statistics, different data.</span></li>
+      <li><a href="app/workspace.html?model=models/rich_and_poor.qs">Rich and poor in the Netherlands</a><span>Income data from Statistics Netherlands (CBS).</span></li>
+      <li><a href="app/workspace.html?model=models/unemployment_sdmx.qs">Unemployment: Eurostat, OECD and ILO compared</a><span>Fetched live from the statistical offices.</span></li>
+    </ul>
+  </section>
+
+  <section id="examples" aria-labelledby="examples-title">
+    <h2 id="examples-title">All examples</h2>
+    <p>Every example model of the app, by field. The showcases show every chart type and, per family of steps, what those steps are for.</p>
+<!-- ALL_EXAMPLES: filled in from models/index.json by scripts/stage_site.py -->
+  </section>
+
+  <section id="how" aria-labelledby="how-title">
+    <h2 id="how-title">How it works</h2>
+    <ol>
+      <li><strong>Everything runs in your browser.</strong> The page loads Python (Pyodide) into background workers; models, statistics and charts are computed on your computer. Nothing you load is sent to us.</li>
+      <li><strong>A model is one file.</strong> A <code>.qs</code> file holds the data sources, the pipeline of steps, the scenarios and the notebook. Save it, mail it, open it again.</li>
+      <li><strong>Public data, straight from the source.</strong> Statistics from CBS, Eurostat, OECD, ILO and other offices are fetched by your browser from the office itself, with their licence and attribution.</li>
+      <li><strong>An assistant on your own GPU.</strong> Questions and commands work without it; free questions use a language model that runs on your graphics card (WebGPU) and is downloaded once.</li>
+      <li><strong>Every step explains itself.</strong> The ⓘ page of each step gives the theory, a worked example, how to read the output and the pitfalls.</li>
+      <li><strong>Over a hundred examples for teaching.</strong> Models in 15 fields, from physics and epidemiology to finance and data science: classic simulations and famous data sets, each with its theory, references, exercises and a short tour.</li>
+    </ol>
+  </section>
+
+  <section id="laptop" aria-labelledby="laptop-title">
+    <h2 id="laptop-title">Set up your computer for the language model</h2>
+    <p>Models, statistics and charts work in any recent browser. Only the assistant's language model needs a graphics card with WebGPU and enough memory: about 2 GB of GPU memory for the smallest size (XS), 6.4 GB for the largest (L), and a one-time download of 1 to 5.5 GB.</p>
+    <div class="cols">
+      <section aria-labelledby="win-title">
+        <h3 id="win-title">Windows 10 and 11</h3>
+        <ol>
+          <li>Use Chrome or Edge 113 or newer, or Firefox 141 or newer.</li>
+          <li>Update the graphics driver (NVIDIA, AMD or Intel) through the maker's app or Windows Update.</li>
+          <li>On a laptop with two GPUs, let the browser use the fast one: <em>Settings › System › Display › Graphics</em>, pick the browser, <em>High performance</em>.</li>
+          <li>Open the app; <em>Settings › Assistant size</em> shows what your computer can run.</li>
+        </ol>
+      </section>
+      <section aria-labelledby="ubuntu-title">
+        <h3 id="ubuntu-title">Ubuntu</h3>
+        <ol>
+          <li>Install Chrome 113 or newer (Chromium from snap works too) or Firefox 141 or newer.</li>
+          <li>Install the recommended driver: <code>sudo ubuntu-drivers install</code>, then restart.</li>
+          <li>In Chrome, WebGPU on Linux may need <code>chrome://flags/#enable-unsafe-webgpu</code> and Vulkan; check <code>chrome://gpu</code> for <em>WebGPU: Hardware accelerated</em>.</li>
+        </ol>
+      </section>
+      <section aria-labelledby="mac-title">
+        <h3 id="mac-title">macOS</h3>
+        <ol>
+          <li>Use Chrome or Edge 113 or newer; Safari 26 or newer has WebGPU too.</li>
+          <li>Apple silicon (M1 and newer) shares memory with the GPU: 16 GB runs sizes XS to M.</li>
+          <li>Safari is tested with its engine (WebKit) on Windows, not yet on a real Mac.</li>
+        </ol>
+      </section>
+    </div>
+  </section>
+</main>
+<footer class="foot">
+  <p>Quopt Studio is free software by Quopt IT Services B.V., under the GNU AGPL-3.0 or a commercial licence.</p>
+<!-- OPERATOR -->
+  <nav aria-label="About">
+    <a href="app/workspace.html?help=privacy">Privacy</a>
+<!-- OPERATOR_LINKS -->
+    <a href="app/workspace.html?help=terms">Terms of the app</a>
+    <a href="app/workspace.html?help=imprint">Imprint</a>
+    <a href="app/workspace.html?help=source">Source code</a>
+    <a href="app/workspace.html?help=requirements">System requirements</a>
+  </nav>
+</footer>
+</body>
+</html>

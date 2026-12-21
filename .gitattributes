@@ -1,0 +1,6 @@
+# Keep LF line endings in every checkout (fingerprints and tests read files byte for byte).
+* text=auto eol=lf
+*.xlsx binary
+*.parquet binary
+*.png binary
+*.pdf binary

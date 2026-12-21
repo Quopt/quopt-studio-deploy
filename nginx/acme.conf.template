@@ -1,0 +1,10 @@
+# Copyright (C) 2026 Quopt IT Services B.V. SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Quopt-Commercial. Dual licensed: AGPL-3.0 or a commercial licence, see LICENSING.md.
+# While the first certificate is fetched: only the challenge and health.txt.
+server {
+  listen 80;
+  listen [::]:80;
+  server_name __DOMAIN__;
+  location ^~ /.well-known/acme-challenge/ { root /run/quopt/acme; default_type text/plain; }
+  location = /health.txt { root /srv/quopt; }
+  location / { return 503; }
+}

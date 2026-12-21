@@ -1,0 +1,8 @@
+# Copyright (C) 2026 Quopt IT Services B.V. SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Quopt-Commercial. Dual licensed: AGPL-3.0 or a commercial licence, see LICENSING.md.
+# TLS_MODE=off: plain HTTP, for behind a proxy that does TLS, or on localhost.
+server {
+  listen 80;
+  listen [::]:80;
+  server_name __DOMAIN__;
+  include /etc/nginx/quopt/site.conf;
+}

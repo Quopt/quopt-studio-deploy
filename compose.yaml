@@ -1,0 +1,54 @@
+# Copyright (C) 2026 Quopt IT Services B.V. SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Quopt-Commercial. Dual licensed: AGPL-3.0 or a commercial licence, see LICENSING.md.
+#
+# Quopt Studio behind a TLS proxy (HAProxy) on a server: see DEPLOY.md.
+# Started by scripts/server.sh; by hand: docker compose up -d --build (in this folder,
+# after python3 deployments/scripts/stage_site.py in the install folder).
+# The settings come from .env next to this file (see env.example); nothing secret is in it.
+name: quopt-studio
+services:
+  studio:
+    build: .
+    image: quopt-studio:latest
+    container_name: quopt-studio
+    restart: unless-stopped
+    # Only on the server itself: HAProxy reaches it, the internet does not.
+    ports:
+      - "127.0.0.1:${QS_PORT:-8080}:80"
+    environment:
+      DOMAIN: ${QS_DOMAIN:-}
+      TLS_MODE: "off"            # HAProxy does TLS and holds the certificate
+      # Who runs the site and the details visitors see (install.sh asks them).
+      OPERATOR: ${OPERATOR:-}
+      SUPPORT_EMAIL: ${SUPPORT_EMAIL:-}
+      COMPANY_ADDRESS: ${COMPANY_ADDRESS:-}
+      KVK: ${KVK:-}
+      VAT: ${VAT:-}
+      OPERATOR_URL: ${OPERATOR_URL:-}
+      TERMS_URL: ${TERMS_URL:-}
+      SOURCE_URL: ${SOURCE_URL:-}
+      WEB_SEARCH: ${WEB_SEARCH:-}
+    volumes:
+      # The language model weights, outside the image (vendor/models of the install folder by default),
+      # read-only: the container cannot change them; scripts/server.sh checks their SHA-256 first.
+      - ${QS_WEIGHTS:-../vendor/models}:/srv/quopt/vendor/models:ro
+    # Hardening: no root and no capabilities at all (behind HAProxy nothing needs them: no
+    # certificate, no cron); nothing in the image can be changed; what the start writes goes
+    # to two small memory file systems owned by the user nginx (101). Docker lets a process
+    # in the container bind port 80 without root (net.ipv4.ip_unprivileged_port_start=0).
+    user: "101:101"
+    read_only: true
+    tmpfs:
+      - /run:rw,noexec,nosuid,size=8m,uid=101,gid=101
+      - /var/cache/nginx:rw,noexec,nosuid,size=64m,uid=101,gid=101
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 200
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+
+# A fixed bridge name, so a firewall rule can name it (DEPLOY.md, Firewall).
+networks:
+  default:
+    driver_opts:
+      com.docker.network.bridge.name: br-quopt

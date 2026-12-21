@@ -12,7 +12,7 @@
 # OPERATOR=..., see DEPLOY.md) and QS_YES=1.
 #
 # It makes the install folder, clones the deploy repository and runs scripts/server.sh, which clones the rest, fetches
-# and checks the weights, builds the image and starts the container on 127.0.0.1:8080.
+# and checks the weights, builds the image and starts the container on 127.0.0.1 (8080 for HTTP, 8443 for HTTPS).
 # It changes nothing outside the install folder: HAProxy and the firewall stay yours; at
 # the end it prints what to paste into HAProxy.
 #
@@ -62,9 +62,11 @@ ask() {
 say "Your site (Enter keeps what is in [brackets]; the examples are only examples)"
 ask QS_DOMAIN "Host name of the site, as HAProxy will serve it" "studio.quopt.com" 1
 QS_PORT=${QS_PORT:-$(old QS_PORT)}; QS_PORT=${QS_PORT:-8080}
-ask QS_PORT "Port on 127.0.0.1 that HAProxy connects to" "" 1
+ask QS_PORT "Port on 127.0.0.1 for HTTP (HAProxy sends port 80 of the host name there)" "" 1
+QS_TLS_PORT=${QS_TLS_PORT:-$(old QS_TLS_PORT)}; QS_TLS_PORT=${QS_TLS_PORT:-8443}
+ask QS_TLS_PORT "Port on 127.0.0.1 for HTTPS (HAProxy passes port 443 of the host name there)" "" 1
 ask OPERATOR "Who runs this site: the organisation or person that the privacy statement, terms and imprint name" "Quopt IT Services B.V." 1
-ask SUPPORT_EMAIL "Contact e-mail address for visitors" "support@quopt.com" 1
+ask SUPPORT_EMAIL "Contact e-mail address for visitors (also for the Let's Encrypt account)" "support@quopt.com" 1
 ask COMPANY_ADDRESS "Address of the operator (a city is enough)" "The Hague, the Netherlands" 0
 ask KVK "Company registration number (Chamber of Commerce)" "12345678" 0
 ask VAT "VAT number" "NL123456789B01" 0
@@ -81,7 +83,7 @@ for v in OPERATOR_URL TERMS_URL SOURCE_URL WEB_SEARCH; do
 done
 
 say "Summary"
-for v in QS_DOMAIN QS_PORT OPERATOR SUPPORT_EMAIL COMPANY_ADDRESS KVK VAT OPERATOR_URL TERMS_URL SOURCE_URL WEB_SEARCH QS_MODELS; do
+for v in QS_DOMAIN QS_PORT QS_TLS_PORT OPERATOR SUPPORT_EMAIL COMPANY_ADDRESS KVK VAT OPERATOR_URL TERMS_URL SOURCE_URL WEB_SEARCH QS_MODELS; do
   eval "printf '  %-16s %s\\n' \"$v\" \"\${$v:-(empty)}\""
 done
 if [ -n "$TTY" ]; then
@@ -108,7 +110,7 @@ echo "  $(git -C "$QS_DIR/deployments" log -1 --format='%h %cs %s' | cut -c1-70)
 # The answers, for docker compose and later runs (single quotes: taken literally).
 {
   echo "# Written by install.sh $(date -u +%Y-%m-%dT%H:%MZ); run it again, or edit this file and run scripts/server.sh."
-  for v in QS_DOMAIN QS_PORT OPERATOR SUPPORT_EMAIL COMPANY_ADDRESS KVK VAT OPERATOR_URL TERMS_URL SOURCE_URL WEB_SEARCH QS_MODELS; do
+  for v in QS_DOMAIN QS_PORT QS_TLS_PORT OPERATOR SUPPORT_EMAIL COMPANY_ADDRESS KVK VAT OPERATOR_URL TERMS_URL SOURCE_URL WEB_SEARCH QS_MODELS; do
     eval "printf \"%s='%s'\\n\" \"$v\" \"\${$v:-}\""
   done
 } > "$ENVF"

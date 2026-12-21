@@ -6,11 +6,11 @@ This guide makes Quopt Studio run on your own host name on a Linux server that a
 [README.md](README.md) covers the other ways to run the container: on your own computer, or on a server without a proxy, where the container fetches its own certificate.
 
 ```
-internet ──443──▶ HAProxy  (certificate for your host, HSTS)      ← step 4, yours
-                    │ plain HTTP, only on the server itself
-                    ▼
-             127.0.0.1:8080 ──▶ container quopt-studio (nginx: site, CSP and headers)
-                                  └─ weights read-only from /data/quopt-studio/vendor/models
+internet ──443──▶ HAProxy ──(SNI, not opened)──▶ 127.0.0.1:8443 ─┐
+         ──80───▶ HAProxy ──(host name)─────────▶ 127.0.0.1:8080 ─┤   ← step 4, yours
+                                                                  ▼
+                container quopt-studio (nginx: certificate from Let's Encrypt, site, CSP, headers)
+                  └─ weights read-only from /data/quopt-studio/vendor/models
 ```
 
 ## 1. Once: what the server needs
@@ -35,7 +35,8 @@ Have the answers ready. The installer suggests nothing; the examples are those o
 | # | Question | Needed | Example |
 |---|---|---|---|
 | 1 | Host name of the site, as HAProxy serves it | yes | `studio.quopt.com` |
-| 2 | Port on 127.0.0.1 that HAProxy connects to | no, 8080 | `8080` |
+| 2 | Port on 127.0.0.1 for HTTP (HAProxy sends port 80 of the host name there) | no, 8080 | `8080` |
+| 2b | Port on 127.0.0.1 for HTTPS (HAProxy passes port 443 of the host name there) | no, 8443 | `8443` |
 | 3 | Who runs the site: the organisation or person the privacy statement, terms and imprint name | yes | `Quopt IT Services B.V.` |
 | 4 | Contact e-mail address for visitors | yes | `support@quopt.com` |
 | 5 | Address of the operator (a city is enough) | no | `The Hague, the Netherlands` |
@@ -74,7 +75,7 @@ curl -fsSL https://raw.githubusercontent.com/Quopt/quopt-studio-deploy/main/inst
    2. fetches what the app loads into `vendor/`: Pyodide, WebLLM, the compiled model code, and the XS and S weights (about 3.4 GB; this takes the longest);
    3. checks every weight file against its SHA-256 in [weights.sha256](weights.sha256);
    4. stages the site, with the opening page listing every example;
-   5. builds the image and starts the container on `127.0.0.1:8080`;
+   5. builds the image and starts the container on `127.0.0.1:8080` (HTTP) and `127.0.0.1:8443` (HTTPS);
    6. waits until `health.txt` answers.
 4. Prints the HAProxy step (step 4 below) with your host name and port.
 
@@ -86,53 +87,56 @@ The answers are in `/data/quopt-studio/deployments/.env` ([env.example](env.exam
 
 ## 4. HAProxy (yours)
 
-`/data/quopt-studio/deployments/scripts/server.sh haproxy` prints this step with your host name and port. The same lines are in [haproxy/studio.cfg](haproxy/studio.cfg).
+HAProxy does not open HTTPS for this site: it passes it on by host name (SNI), and the container holds its own Let's Encrypt certificate. Port 80 for the host name goes to the container as well, because Let's Encrypt checks it there; the container sends everything else on port 80 to HTTPS. `studio.example.org` must point at the server in DNS.
 
-1. **Certificate.** Put the certificate and key for `studio.example.org` in one `.pem` file, where the `crt` of your HTTPS frontend finds the certificates of the other sites, for example `/etc/haproxy/certs/studio.example.org.pem`. If you use certbot, make the `.pem` from `fullchain.pem` and `privkey.pem`, as you do for the other sites.
-2. **In the existing HTTPS frontend** (the one with `bind :443 ssl crt …`), next to the other sites' lines and before `default_backend`:
+`/data/quopt-studio/deployments/scripts/server.sh haproxy` prints this step with your host name and ports. The same lines are in [haproxy/studio.cfg](haproxy/studio.cfg).
+
+1. **In the frontend on port 80** (`mode http`), next to the other sites' lines:
    ```
        acl host_quopt_studio hdr(host),field(1,:),lower eq studio.example.org
-       use_backend quopt_studio if host_quopt_studio
+       use_backend quopt_studio_http if host_quopt_studio
    ```
-3. **In the port 80 frontend**, only if it does not already send everything to HTTPS:
+2. **In the frontend on port 443** (`mode tcp`, the `req_ssl_sni` lines):
    ```
-       http-request redirect scheme https code 301 if { hdr(host),field(1,:),lower eq studio.example.org } !{ ssl_fc }
+       use_backend quopt_studio_https if { req_ssl_sni -i studio.example.org }
    ```
-4. **At the end of the file**, a new backend:
+3. **At the end of the file**, two new backends:
    ```
-   backend quopt_studio
+   backend quopt_studio_http
        mode http
-       option forwardfor
-       http-request set-header X-Forwarded-Proto https
-       option httpchk
-       http-check send meth GET uri /health.txt ver HTTP/1.1 hdr Host studio.example.org
-       http-check expect status 200
-       http-response set-header Strict-Transport-Security "max-age=63072000; includeSubDomains"
+       server studio 127.0.0.1:8080
+
+   backend quopt_studio_https
+       mode tcp
        timeout server 300s
-       server studio 127.0.0.1:8080 check inter 30s
+       server studio 127.0.0.1:8443 check
    ```
-5. **Check and reload:**
+4. **Check and reload:**
    ```
    sudo haproxy -c -f /etc/haproxy/haproxy.cfg && sudo systemctl reload haproxy
    ```
-6. **Test.** This should answer `HTTP/2 200` with a `strict-transport-security` line:
+5. **The certificate.** Until it has one, the container serves only `health.txt` on port 80 and tries to fetch the certificate every 15 minutes. To try at once: `docker restart quopt-studio`, and follow it with `/data/quopt-studio/deployments/scripts/server.sh logs` until it says *certificate for studio.example.org in use, HTTPS on*. It renews the certificate itself; it is kept in the Docker volume `quopt-studio_certs`.
+6. **Test.** This should answer `200` with a `strict-transport-security` line:
    ```
    curl -sI https://studio.example.org/health.txt
    ```
-   Then open `https://studio.example.org` in the browser.
+   Then open `https://studio.example.org` in the browser, or run the smoke test.
 
 How HAProxy and the container work together:
 
-- **Headers:** HAProxy passes on the container's Content-Security-Policy and other security headers unchanged and adds only HSTS. If a global `http-response del-header` or `set-header` rule touches those headers, leave this backend out of it.
+- **Headers:** the container sends the Content-Security-Policy, HSTS and the other security headers itself; HAProxy does not see them.
 - **No compression needed:** text and WebAssembly come from the container already gzipped. The weights are not compressed, because they would not shrink.
 - **HTTPS is required:** the assistant needs a secure context (WebGPU and browser storage), and on a domain that means HTTPS.
 
 ## 5. Firewall (yours, optional)
 
-The container listens only on `127.0.0.1`, so it is not reachable from the internet and needs no inbound rule. Behind HAProxy it also needs no outgoing traffic at all: no certificate to fetch, and every visitor's browser fetches data itself. So you can block everything the container starts on its network bridge `br-quopt` and let only the answers to HAProxy through. Run this as root; the second rule goes on top of the first:
+The container listens only on `127.0.0.1`, so it is not reachable from the internet and needs no inbound rule. It needs only one kind of outgoing traffic: HTTPS to Let's Encrypt for its certificate, and DNS to find it. Every visitor's browser fetches data itself. So you can block everything else the container starts on its network bridge `br-quopt`. Run this as root; each rule goes on top of the one before, so the last one is checked first:
 
 ```
 iptables -I DOCKER-USER -i br-quopt -j DROP
+iptables -I DOCKER-USER -i br-quopt -p tcp --dport 443 -j RETURN
+iptables -I DOCKER-USER -i br-quopt -p udp --dport 53 -j RETURN
+iptables -I DOCKER-USER -i br-quopt -p tcp --dport 53 -j RETURN
 iptables -I DOCKER-USER -i br-quopt -m conntrack --ctstate ESTABLISHED,RELATED -j RETURN
 ```
 
@@ -151,14 +155,14 @@ The script pulls the repositories, starting with this one, so a newer script run
 | `scripts/server.sh` | Installs or updates, builds and starts. |
 | `scripts/server.sh status` | Shows whether the container runs and `health.txt` answers. |
 | `scripts/server.sh logs` | Follows the access log. Addresses are shortened: the last part of the IP is dropped. |
-| `scripts/server.sh haproxy` | Prints step 4 with this installation's port. |
+| `scripts/server.sh haproxy` | Prints step 4 with this installation's host name and ports. |
 | `scripts/server.sh stop` | Stops the container. The files stay. |
 | `QS_NO_FETCH=1 scripts/server.sh` | Updates without checking `vendor/`. This is faster when only code changed. |
 | `QS_FETCH="--with-8b --with-l --with-xl" scripts/server.sh` | Also fetches the M, L and XL weights. |
 
 ## Security
 
-- **The container:** it runs as the user `nginx` (101), not root, and has no capabilities at all. Its file system is read-only, and only two small memory folders can be written. `no-new-privileges` is set. Port 8080 is bound to `127.0.0.1` only.
+- **The container:** it runs as the user `nginx` (101), not root, and has no capabilities at all. Its file system is read-only; only two small memory folders and the certificate volume can be written. `no-new-privileges` is set. Port 8080 is bound to `127.0.0.1` only.
 - **The weights:** they are mounted read-only, and every file is checked against the SHA-256 that Hugging Face publishes (for XL, our own build: the SHA256SUMS of its release on this repository):
   - after each download, by `app/tools/fetch_vendor.py`;
   - before each start, against [weights.sha256](weights.sha256), which is kept in git. A file that has changed stops the start.

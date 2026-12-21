@@ -37,30 +37,32 @@ case "${1:-up}" in
   logs) cd "$DEP" && exec docker compose logs -f --tail 100 ;;
   stop) cd "$DEP" && exec docker compose down ;;
   haproxy)
-    port=$(setting QS_PORT); port=${port:-8080}; dom=$(setting QS_DOMAIN); [ -n "$dom" ] || die "no QS_DOMAIN in $DEP/.env: run install.sh, or set it there"
+    port=$(setting QS_PORT); port=${port:-8080}; tport=$(setting QS_TLS_PORT); tport=${tport:-8443}
+    dom=$(setting QS_DOMAIN); [ -n "$dom" ] || die "no QS_DOMAIN in $DEP/.env: run install.sh, or set it there"
+    fill() { sed -e "s/studio\.example\.org/$dom/g" -e "s/127\.0\.0\.1:8080/127.0.0.1:$port/" -e "s/127\.0\.0\.1:8443/127.0.0.1:$tport/"; }
     cat <<HAP
 
 == HAProxy: the one step this script leaves to you (DEPLOY.md, step 4)
-Quopt Studio answers on http://127.0.0.1:$port. Make HAProxy serve it as https://$dom:
+HAProxy passes https://$dom on unopened (SNI) to 127.0.0.1:$tport; the container holds
+its own certificate. Port 80 for $dom goes to 127.0.0.1:$port, for Let's Encrypt's check.
+$dom must point at this server (DNS).
 
-1. The certificate for $dom: put it (certificate and key in one .pem) where your HTTPS
-   frontend's "crt" finds the others, e.g. /etc/haproxy/certs/$dom.pem.
+1. In /etc/haproxy/haproxy.cfg, in your frontend on port 80 (mode http):
 
-2. In /etc/haproxy/haproxy.cfg, in the frontend that has "bind :443 ssl crt ...",
-   next to the other sites' lines and before "default_backend":
+$(sed -n '/^# PART 1:/,/^# PART 2/p' "$DEP/haproxy/studio.cfg" | grep '^    [a-z]' | fill)
 
-$(sed -n '/^# PART 1:/,/^# PART 1b/p' "$DEP/haproxy/studio.cfg" | grep '^    [a-z]' | sed "s/studio\.example\.org/$dom/g")
+2. In your frontend on port 443 (mode tcp, the req_ssl_sni lines):
 
-3. Only if your port 80 frontend does not send everything to HTTPS yet, in that frontend:
+$(sed -n '/^# PART 2:/,/^# PART 3/p' "$DEP/haproxy/studio.cfg" | grep '^    [a-z]' | fill)
 
-$(sed -n '/^# PART 1b/,/^# PART 2/p' "$DEP/haproxy/studio.cfg" | grep '^    [a-z]' | sed "s/studio\.example\.org/$dom/g")
+3. At the end of the file, two new backends:
 
-4. At the end of the file, a new backend:
+$(sed -n '/^backend quopt_studio_http/,$p' "$DEP/haproxy/studio.cfg" | fill)
 
-$(sed -n '/^backend quopt_studio/,$p' "$DEP/haproxy/studio.cfg" | sed -e "s/127\.0\.0\.1:8080/127.0.0.1:$port/" -e "s/studio\.example\.org/$dom/g")
-
-5. Check and reload:   sudo haproxy -c -f /etc/haproxy/haproxy.cfg && sudo systemctl reload haproxy
-6. Test:               curl -sI https://$dom/health.txt   (HTTP/2 200 and a strict-transport-security line)
+4. Check and reload:   sudo haproxy -c -f /etc/haproxy/haproxy.cfg && sudo systemctl reload haproxy
+5. The certificate:    the container tries every 15 minutes; to try now: docker restart quopt-studio
+                       and follow it with: $DEP/scripts/server.sh logs
+6. Test:               curl -sI https://$dom/health.txt   (200 and a strict-transport-security line)
 HAP
     exit ;;
   up) ;;

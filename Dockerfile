@@ -11,7 +11,8 @@ FROM nginx:1.29-alpine
 # lego (MIT) fetches and renews the Let's Encrypt certificate; openssl makes the
 # self-signed one.
 RUN apk add --no-cache lego openssl \
- && mkdir -p /etc/lego /srv/quopt/vendor/models /etc/nginx/quopt /run/quopt
+ && mkdir -p /etc/lego /srv/quopt/vendor/models /etc/nginx/quopt /run/quopt \
+ && chown 101:101 /etc/lego
 
 COPY nginx/nginx.conf /etc/nginx/nginx.conf
 COPY nginx/headers.conf nginx/site.conf nginx/csp.js nginx/*.template /etc/nginx/quopt/

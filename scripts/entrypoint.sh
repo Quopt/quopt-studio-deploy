@@ -121,25 +121,29 @@ case "$MODE" in
     key="/etc/lego/certificates/$DOMAIN.key"
     had_cert=""
     if [ -s "$cert" ]; then had_cert=1; echo "Quopt Studio: using the certificate for $DOMAIN from the volume on /etc/lego"; fi
-    if [ ! -s "$cert" ]; then
+    if [ -s "$cert" ]; then
+      echo 'add_header Strict-Transport-Security "max-age=63072000; includeSubDomains" always;' > "$R/hsts.conf"
+      render https.conf.template "$cert" "$key"
+    else
+      # No certificate yet: serve only health.txt and the challenge on port 80, and fetch the
+      # certificate in the background once nginx runs. It may fail while the proxy in front
+      # does not yet send $DOMAIN here: then it tries again every 15 minutes (Let's Encrypt
+      # allows 5 failed checks an hour), or at once after "docker restart quopt-studio".
       render acme.conf.template
-      nginx
-      echo "Quopt Studio: fetching a Let's Encrypt certificate for $DOMAIN"
-      if ! /usr/local/bin/renew.sh run; then
-        echo "The certificate could not be fetched. Is $DOMAIN pointing at this machine, and port 80 open?" >&2
-        nginx -s stop
-        exit 1
-      fi
-      nginx -s stop
-      sleep 1
+      (
+        sleep 3
+        until echo "Quopt Studio: fetching a Let's Encrypt certificate for $DOMAIN" && /usr/local/bin/renew.sh run; do
+          echo "Quopt Studio: no certificate yet. Does $DOMAIN point at this server, and does port 80 for $DOMAIN reach this container? Next try in 15 minutes." >&2
+          sleep 900
+        done
+        echo 'add_header Strict-Transport-Security "max-age=63072000; includeSubDomains" always;' > "$R/hsts.conf"
+        render https.conf.template "$cert" "$key"
+        nginx -s reload && echo "Quopt Studio: certificate for $DOMAIN in use, HTTPS on"
+      ) >> /proc/1/fd/1 2>&1 &
     fi
-    echo 'add_header Strict-Transport-Security "max-age=63072000; includeSubDomains" always;' > "$R/hsts.conf"
-    render https.conf.template "$cert" "$key"
-    # Weekly renewal check (Monday 03:17); renew.sh reloads nginx after a renewal.
-    echo "17 3 * * 1 /usr/local/bin/renew.sh renew >> /proc/1/fd/1 2>&1" > "$R/crontabs/root"
-    crond -b -l 8 -c "$R/crontabs"
-    # A certificate from the volume may be close to its end after a long stop: check it once now.
-    if [ -n "$had_cert" ]; then (sleep 20; /usr/local/bin/renew.sh renew >> /proc/1/fd/1 2>&1) & fi
+    # Renewal: a check once a day (lego renews 30 days before the end); renew.sh reloads nginx.
+    # The first check 20 seconds after start: a certificate from the volume may be close to its end.
+    ( sleep 20; while :; do [ -s "$cert" ] && /usr/local/bin/renew.sh renew; sleep 86400; done ) >> /proc/1/fd/1 2>&1 &
     ;;
   *)
     echo "TLS_MODE must be auto, acme, selfsigned or off, not $MODE" >&2; exit 64 ;;

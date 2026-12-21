@@ -33,7 +33,7 @@ say() { printf '\n== %s\n' "$*"; }
 die() { printf 'server.sh: %s\n' "$*" >&2; exit 1; }
 
 case "${1:-up}" in
-  status) cd "$DEP" && docker compose ps && p=$(setting QS_PORT) && curl -fsS "http://127.0.0.1:${p:-8080}/health.txt"; exit ;;
+  status) cd "$DEP" && docker compose ps && p=$(setting QS_PORT) && curl -fsS --max-time 5 "http://127.0.0.1:${p:-8080}/health.txt"; exit ;;
   logs) cd "$DEP" && exec docker compose logs -f --tail 100 ;;
   stop) cd "$DEP" && exec docker compose down ;;
   haproxy)
@@ -121,8 +121,8 @@ cd "$DEP"
 say "Building and starting"
 docker compose up -d --build --remove-orphans
 port=$(setting QS_PORT); port=${port:-8080}
-for i in $(seq 1 30); do
-  if curl -fs "http://127.0.0.1:$port/health.txt" >/dev/null 2>&1; then
+for i in $(seq 1 60); do
+  if curl -fs --max-time 3 "http://127.0.0.1:$port/health.txt" >/dev/null 2>&1; then
     say "Quopt Studio runs on 127.0.0.1:$port (HAProxy step: scripts/server.sh haproxy)"
     docker image prune -f >/dev/null 2>&1 || true
     exit 0
@@ -130,4 +130,4 @@ for i in $(seq 1 30); do
   sleep 1
 done
 docker compose logs --tail 40
-die "the container does not answer on 127.0.0.1:$port/health.txt"
+die "the container does not answer on 127.0.0.1:$port/health.txt within a minute (is another program on port $port? ss -ltnp | grep :$port)"

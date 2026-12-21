@@ -12,7 +12,11 @@ FROM nginx:1.29-alpine
 # self-signed one.
 RUN apk add --no-cache lego openssl \
  && mkdir -p /etc/lego /srv/quopt/vendor/models /etc/nginx/quopt /run/quopt \
- && chown 101:101 /etc/lego
+ && chown 101:101 /etc/lego \
+ # Alpine's lego carries cap_net_bind_service as a file capability; with no capabilities and
+ # no-new-privileges the kernel refuses to start such a file. A plain copy has none (lego
+ # only writes the challenge into nginx's webroot and binds nothing).
+ && cat /usr/bin/lego > /usr/local/bin/lego && chmod 755 /usr/local/bin/lego && rm /usr/bin/lego
 
 COPY nginx/nginx.conf /etc/nginx/nginx.conf
 COPY nginx/headers.conf nginx/site.conf nginx/csp.js nginx/*.template /etc/nginx/quopt/

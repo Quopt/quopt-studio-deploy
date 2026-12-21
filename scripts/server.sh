@@ -121,8 +121,17 @@ python3 "$DEP/scripts/stage_site.py" --root "$QS_DIR"
 cd "$DEP"
 [ -f .env ] || { cp env.example .env; echo "  Made $DEP/.env from env.example: check it."; }
 say "Building and starting"
+port=$(setting QS_PORT); port=${port:-8080}; tport=$(setting QS_TLS_PORT); tport=${tport:-8443}
+# The ports must be free for this container: another program on one of them gets HAProxy's
+# requests instead (Let's Encrypt then sees its 404, visitors its pages).
+docker compose stop >/dev/null 2>&1 || true
+for p in "$port" "$tport"; do
+  if command -v ss >/dev/null && ss -ltnH "sport = :$p" | grep -q .; then
+    ss -ltnp "sport = :$p" 2>/dev/null | sed 's/^/  /'
+    die "port $p is already used by another program (above; sudo ss -ltnp shows its name). Run install.sh again and choose a free port, e.g. 1$p"
+  fi
+done
 docker compose up -d --build --remove-orphans
-port=$(setting QS_PORT); port=${port:-8080}
 for i in $(seq 1 60); do
   if curl -fs --max-time 3 "http://127.0.0.1:$port/health.txt" >/dev/null 2>&1; then
     say "Quopt Studio runs on 127.0.0.1:$port (HAProxy step: scripts/server.sh haproxy)"

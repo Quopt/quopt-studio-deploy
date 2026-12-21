@@ -115,6 +115,12 @@ HAProxy does not open HTTPS for this site: it passes it on by host name (SNI), a
    ```
    sudo haproxy -c -f /etc/haproxy/haproxy.cfg && sudo systemctl reload haproxy
    ```
+   **A firewall that drops what it does not allow** (an `iptables` INPUT policy of `DROP`, with rules per port): HAProxy reaches the container on `127.0.0.1:8080` and `127.0.0.1:8443`, so allow those two ports from `127.0.0.1`, as for the other sites' local ports, and keep the rules the way you keep the others (for example `netfilter-persistent save`):
+   ```
+   sudo iptables -A INPUT -s 127.0.0.1 -p tcp --dport 8080 -j ACCEPT
+   sudo iptables -A INPUT -s 127.0.0.1 -p tcp --dport 8443 -j ACCEPT
+   ```
+   Without them the container is healthy (`docker exec quopt-studio wget -qO- http://127.0.0.1/health.txt` says `ok`), but a request to `127.0.0.1:8080` on the server hangs, and Let's Encrypt cannot check the host name.
 5. **The certificate.** Until it has one, the container serves only `health.txt` on port 80 and tries to fetch the certificate every 15 minutes. To try at once: `docker restart quopt-studio`, and follow it with `/data/quopt-studio/deployments/scripts/server.sh logs` until it says *certificate for studio.example.org in use, HTTPS on*. It renews the certificate itself; it is kept in the Docker volume `quopt-studio_certs`.
 6. **Test.** This should answer `200` with a `strict-transport-security` line:
    ```

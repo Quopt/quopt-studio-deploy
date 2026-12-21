@@ -60,6 +60,10 @@ $(sed -n '/^# PART 2:/,/^# PART 3/p' "$DEP/haproxy/studio.cfg" | grep '^    [a-z
 $(sed -n '/^backend quopt_studio_http/,$p' "$DEP/haproxy/studio.cfg" | fill)
 
 4. Check and reload:   sudo haproxy -c -f /etc/haproxy/haproxy.cfg && sudo systemctl reload haproxy
+   If this server's firewall drops what it does not allow (iptables INPUT policy DROP), let
+   HAProxy reach the two ports on 127.0.0.1 too, and keep the rules as you keep the others:
+   sudo iptables -A INPUT -s 127.0.0.1 -p tcp --dport $port -j ACCEPT
+   sudo iptables -A INPUT -s 127.0.0.1 -p tcp --dport $tport -j ACCEPT
 5. The certificate:    the container tries every 15 minutes; to try now: docker restart quopt-studio
                        and follow it with: $DEP/scripts/server.sh logs
 6. Test:               curl -sI https://$dom/health.txt   (200 and a strict-transport-security line)
@@ -141,4 +145,4 @@ for i in $(seq 1 60); do
   sleep 1
 done
 docker compose logs --tail 40
-die "the container does not answer on 127.0.0.1:$port/health.txt within a minute (is another program on port $port? ss -ltnp | grep :$port)"
+die "the container does not answer on 127.0.0.1:$port/health.txt within a minute. If docker exec quopt-studio wget -qO- http://127.0.0.1/health.txt says ok, a firewall on this server blocks 127.0.0.1:$port (an INPUT policy of DROP): allow it, see DEPLOY.md step 4"

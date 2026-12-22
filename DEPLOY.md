@@ -45,7 +45,7 @@ Have the answers ready. The installer suggests nothing; the examples are those o
 | 8 | Website of the operator, linked in the footer | no | `https://www.quopt.com` |
 | 9 | Terms of use of the site, a link (empty: the app's own terms page) | no | `https://www.quopt.com/terms/` |
 | 10 | Where visitors find the source code (empty: the Quopt Studio project; give your own if you changed the code, AGPL-3.0) | no | `https://github.com/Quopt/quopt-studio` |
-| 11 | Your own search engine for the assistant, an https URL with `{q}` (empty: GDELT and Wikipedia only) | no | `https://search.example.org/search?q={q}&format=json` |
+| 11 | Your own search engine for the assistant, an https URL with `{q}` (empty: only the built-in reference sources, such as Wikipedia) | no | `https://search.example.org/search?q={q}&format=json` |
 | 12 | Language models: `xs-s` (3.4 GB) or `all` (also M, L and XL, 19.6 GB) | no, xs-s | `xs-s` |
 
 At the end it shows a summary and asks whether to go on; `n` stops it without changing anything. The answers are saved in `/data/quopt-studio/deployments/.env`. Running the installer again shows them in `[brackets]` and keeps them when you press Enter.

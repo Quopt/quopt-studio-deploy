@@ -73,7 +73,7 @@ ask VAT "VAT number" "NL123456789B01" 0
 ask OPERATOR_URL "Website of the operator (linked in the footer)" "https://www.quopt.com" 0
 ask TERMS_URL "Terms of use of your site, a link (empty: the app's own terms page)" "https://www.quopt.com/terms/" 0
 ask SOURCE_URL "Where visitors find the source code (empty: the Quopt Studio project; give your own if you changed the code, AGPL)" "https://github.com/Quopt/quopt-studio" 0
-ask WEB_SEARCH "Your own search engine for the assistant: an https URL with {q} (empty: GDELT and Wikipedia only)" "https://search.example.org/search?q={q}&format=json" 0
+ask WEB_SEARCH "Your own search engine for the assistant: an https URL with {q} (empty: only the built-in reference sources, such as Wikipedia)" "https://search.example.org/search?q={q}&format=json" 0
 QS_MODELS=${QS_MODELS:-$(old QS_MODELS)}; QS_MODELS=${QS_MODELS:-xs-s}
 ask QS_MODELS "Language models to fetch: xs-s (3.4 GB) or all (also M, L and XL, 19.6 GB)" "" 1
 case "${QS_MODELS:-xs-s}" in all) QS_FETCH="${QS_FETCH:---with-8b --with-l --with-xl}" ;; *) QS_MODELS=xs-s ;; esac

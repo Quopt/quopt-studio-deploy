@@ -16,7 +16,7 @@
 #                with OPERATOR set, empty ones say "not filled in yet" in Help.
 #   WEB_SEARCH   the installation's own search engine for the assistant's web_search tool:
 #                an https URL with {q}, e.g. a SearXNG with format=json (site.json webSearch).
-#                Empty: no such tool; GDELT and Wikipedia search work without it.
+#                Empty: no such tool; the built-in reference sources, such as Wikipedia, work without it.
 #
 # With ACME the first certificate is fetched at start (HTTP-01 on port 80), kept
 # in /etc/lego (a volume, so a restart does not ask again), and checked weekly by

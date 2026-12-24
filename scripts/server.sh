@@ -13,7 +13,7 @@
 #   scripts/server.sh haproxy         print what to paste into HAProxy, with this install's port
 #
 #   QS_DIR         the install folder (default /data/quopt-studio)
-#   QS_FETCH       extra options for app/tools/fetch_vendor.py, e.g. "--with-8b --with-l --with-xl" for M, L and XL
+#   QS_FETCH       extra options for app/tools/fetch_vendor.py, e.g. "--with-8b --with-l" for M and L
 #   QS_NO_FETCH=1  skip fetch_vendor.py (nothing new to download)
 #
 # The weights are checked against the SHA-256 that Hugging Face publishes, after every
@@ -100,13 +100,16 @@ repo "$QS_DIR/models" quopt-studio-examples
 cd "$QS_DIR"
 if [ "${QS_NO_FETCH:-0}" != 1 ]; then
   say "What the app loads (skips what is already complete)"
+  # Assistant size XL was removed from the app (2026-12-24): an old setting for it is ignored.
+  case " ${QS_FETCH:-} $(setting QS_MODELS) " in *" --with-xl "*|*" xl "*|*" XL "*) echo "  Note: assistant size XL no longer exists; the setting for it is ignored." ;; esac
+  QS_FETCH=$(printf '%s' " ${QS_FETCH:-} " | sed -e 's/ --with-xl / /g' -e 's/^ *//' -e 's/ *$//')
   # shellcheck disable=SC2086
-  [ -n "${QS_FETCH:-}" ] || { [ "$(setting QS_MODELS)" = all ] && QS_FETCH="--with-8b --with-l --with-xl"; }
+  [ -n "$QS_FETCH" ] || { [ "$(setting QS_MODELS)" = all ] && QS_FETCH="--with-8b --with-l"; }
   python3 app/tools/fetch_vendor.py ${QS_FETCH:-}
 fi
 
 say "Checking the weights against their published SHA-256"
-# deployments/weights.sha256 is in git: the hashes of all five sizes as published when
+# deployments/weights.sha256 is in git: the hashes of every size (also XL, which the app no longer has) as published when
 # the weights were chosen. Every weight file here must be in it with the same SHA-256, so a
 # file that changed (on disk, or upstream since) stops the start.
 have=$(cd vendor 2>/dev/null && find models -type f ! -name '*.part' | sort)

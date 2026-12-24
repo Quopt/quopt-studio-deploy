@@ -46,7 +46,7 @@ Have the answers ready. The installer suggests nothing; the examples are those o
 | 9 | Terms of use of the site, a link (empty: the app's own terms page) | no | `https://www.quopt.com/terms/` |
 | 10 | Where visitors find the source code (empty: the Quopt Studio project; give your own if you changed the code, AGPL-3.0) | no | `https://github.com/Quopt/quopt-studio` |
 | 11 | Your own search engine for the assistant, an https URL with `{q}` (empty: only the built-in reference sources, such as Wikipedia) | no | `https://search.example.org/search?q={q}&format=json` |
-| 12 | Language models: `xs-s` (3.4 GB) or `all` (also M, L and XL, 19.6 GB) | no, xs-s | `xs-s` |
+| 12 | Language models: `xs-s` (3.4 GB) or `all` (also M and L, 13 GB) | no, xs-s | `xs-s` |
 
 At the end it shows a summary and asks whether to go on; `n` stops it without changing anything. The answers are saved in `/data/quopt-studio/deployments/.env`. Running the installer again shows them in `[brackets]` and keeps them when you press Enter.
 
@@ -164,12 +164,12 @@ The script pulls the repositories, starting with this one, so a newer script run
 | `scripts/server.sh haproxy` | Prints step 4 with this installation's host name and ports. |
 | `scripts/server.sh stop` | Stops the container. The files stay. |
 | `QS_NO_FETCH=1 scripts/server.sh` | Updates without checking `vendor/`. This is faster when only code changed. |
-| `QS_FETCH="--with-8b --with-l --with-xl" scripts/server.sh` | Also fetches the M, L and XL weights. |
+| `QS_FETCH="--with-8b --with-l" scripts/server.sh` | Also fetches the M and L weights. |
 
 ## Security
 
 - **The container:** it runs as the user `nginx` (101), not root, and has no capabilities at all. Its file system is read-only; only two small memory folders and the certificate volume can be written. `no-new-privileges` is set. Port 8080 is bound to `127.0.0.1` only.
-- **The weights:** they are mounted read-only, and every file is checked against the SHA-256 that Hugging Face publishes (for XL, our own build: the SHA256SUMS of its release on this repository):
+- **The weights:** they are mounted read-only, and every file is checked against the SHA-256 that Hugging Face publishes:
   - after each download, by `app/tools/fetch_vendor.py`;
   - before each start, against [weights.sha256](weights.sha256), which is kept in git. A file that has changed stops the start.
 

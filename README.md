@@ -114,4 +114,4 @@ The certificate is kept in the volume on `/etc/lego` and used at once when the c
 
 ## The language model weights
 
-The weights (1 GB for XS up to 14 GB for all sizes) are not in the image. Fetch them once on the host with `python3 app/tools/fetch_vendor.py` (and `--with-8b`, `--with-l` for M and L) and mount `vendor/models` read-only at `/srv/quopt/vendor/models`. Without them the app works, but the assistant answers only fixed questions and commands. See [docs/WEIGHTS.md](docs/WEIGHTS.md) for what serving them costs.
+The weights (2.4 GB for XS up to 17 GB for all sizes) are not in the image. Fetch them once on the host with `python3 app/tools/fetch_vendor.py` (and `--with-8b`, `--with-l` for M and L) and mount `vendor/models` read-only at `/srv/quopt/vendor/models`. Without them the app works, but the assistant answers only fixed questions and commands. See [docs/WEIGHTS.md](docs/WEIGHTS.md) for what serving them costs.

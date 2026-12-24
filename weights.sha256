@@ -511,3 +511,5 @@ f39893ea9876772adb33e2e173ae00509a5c9d682e579c5c3095740c8b85ef68  models/Ministr
 d5f6046775b112f0e2d456ee9dba450684ab964fe5c4e231599bdc6773028135  models/Ministral-3-14B-Instruct-2512-BF16-q3f16_0-MLC/resolve/main/tokenizer.json
 9ea1ba673223b06cbb2ad13af6c01b44aa45f2a17da7c7da7829048f325b41cc  models/Ministral-3-14B-Instruct-2512-BF16-q3f16_0-MLC/resolve/main/tokenizer_config.json
 c5906aebced63602be5e2681b7df34a44eee222c9143fd7d296a6aa75967cf7d  models/gemma-4-12B-it-litert-lm/gemma-4-12B-it-gpu.litertlm
+3128b3d7ac7f261fce24d69fb25f1c6138be9abda54f54d6693c759564121396  models/gemma-4-E2B-it-litert-lm/gemma-4-E2B-it-gpu.litertlm
+06ae3ca30bb4d7f98b4a34444cf67d31ce822d71af91de7ad5b3f808d4508e2a  models/gemma-4-E4B-it-litert-lm/gemma-4-E4B-it-gpu.litertlm

@@ -75,7 +75,7 @@ ask TERMS_URL "Terms of use of your site, a link (empty: the app's own terms pag
 ask SOURCE_URL "Where visitors find the source code (empty: the Quopt Studio project; give your own if you changed the code, AGPL)" "https://github.com/Quopt/quopt-studio" 0
 ask WEB_SEARCH "Your own search engine for the assistant: an https URL with {q} (empty: only the built-in reference sources, such as Wikipedia)" "https://search.example.org/search?q={q}&format=json" 0
 QS_MODELS=${QS_MODELS:-$(old QS_MODELS)}; QS_MODELS=${QS_MODELS:-xs-s}
-ask QS_MODELS "Language models to fetch: xs-s (3.4 GB) or all (also M and L, 14 GB)" "" 1
+ask QS_MODELS "Language models to fetch: xs-s (5.8 GB) or all (also M and L, 17 GB)" "" 1
 case "${QS_MODELS:-xs-s}" in all) QS_FETCH="${QS_FETCH:---with-8b --with-l}" ;; xl|XL) echo "  Note: assistant size XL no longer exists; QS_MODELS is set to xs-s (all: also M and L)."; QS_MODELS=xs-s ;; *) QS_MODELS=xs-s ;; esac
 for v in OPERATOR_URL TERMS_URL SOURCE_URL WEB_SEARCH; do
   eval "val=\${$v:-}"

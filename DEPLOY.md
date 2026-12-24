@@ -26,7 +26,7 @@ sudo usermod -aG docker "$USER"                      # then log out and in again
 Also check two things:
 
 - **DNS:** your host name points at this server.
-- **Disk space:** about 5 GB in `/data` for the XS and S weights, the site and the image. The M and L sizes need 11 GB more.
+- **Disk space:** about 8 GB in `/data` for the XS and S weights, the site and the image. The M and L sizes need 11 GB more.
 
 ## 2. The questions the installer asks
 
@@ -46,7 +46,7 @@ Have the answers ready. The installer suggests nothing; the examples are those o
 | 9 | Terms of use of the site, a link (empty: the app's own terms page) | no | `https://www.quopt.com/terms/` |
 | 10 | Where visitors find the source code (empty: the Quopt Studio project; give your own if you changed the code, AGPL-3.0) | no | `https://github.com/Quopt/quopt-studio` |
 | 11 | Your own search engine for the assistant, an https URL with `{q}` (empty: only the built-in reference sources, such as Wikipedia) | no | `https://search.example.org/search?q={q}&format=json` |
-| 12 | Language models: `xs-s` (3.4 GB) or `all` (also M and L, 14 GB) | no, xs-s | `xs-s` |
+| 12 | Language models: `xs-s` (5.8 GB) or `all` (also M and L, 17 GB) | no, xs-s | `xs-s` |
 
 At the end it shows a summary and asks whether to go on; `n` stops it without changing anything. The answers are saved in `/data/quopt-studio/deployments/.env`. Running the installer again shows them in `[brackets]` and keeps them when you press Enter.
 
@@ -72,7 +72,7 @@ curl -fsSL https://raw.githubusercontent.com/Quopt/quopt-studio-deploy/main/inst
 2. Makes `/data/quopt-studio`, using sudo only for that `mkdir`, and gives the folder to you.
 3. Clones `quopt-studio-deploy` into `deployments/` and runs [scripts/server.sh](scripts/server.sh). That script:
    1. clones the app into `app/` and the examples into `models/`;
-   2. fetches what the app loads into `vendor/`: Pyodide, WebLLM, the compiled model code, and the XS and S weights (about 3.4 GB; this takes the longest);
+   2. fetches what the app loads into `vendor/`: Pyodide, WebLLM, the compiled model code, and the XS and S weights (about 5.8 GB; this takes the longest);
    3. checks every weight file against its SHA-256 in [weights.sha256](weights.sha256);
    4. stages the site, with the opening page listing every example;
    5. builds the image and starts the container on `127.0.0.1:8080` (HTTP) and `127.0.0.1:8443` (HTTPS);

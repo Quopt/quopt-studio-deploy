@@ -24,7 +24,7 @@ Run from the install folder (scripts/server.sh does), which holds:
   deployments/  this repository: the landing page and health.txt (site/)
 
 What goes in: site/ (the landing page lists every example of models/index.json), app/
-without its tests and tools, models/, vendor/ without the model weights (1 to 14 GB,
+without its tests and tools, models/, vendor/ without the model weights (2.4 to 17 GB,
 mounted read-only into the container), and LICENSE, LICENSING.md and
 THIRD_PARTY_NOTICES.md of the app at the root. Standard library only.
 """

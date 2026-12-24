@@ -1,14 +1,14 @@
 <!-- Copyright (C) 2026 Quopt IT Services B.V. SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Quopt-Commercial. Dual licensed: AGPL-3.0 or a commercial licence, see LICENSING.md. -->
 # Serving the language model weights
 
-The assistant's language model runs in the visitor's browser, so every visitor downloads the weights of the size they choose once; the browser keeps them (Cache Storage) until the model changes.
+The assistant's language model runs in the visitor's browser, so every visitor downloads the weights of the size they choose once; the browser keeps them (Cache Storage; for L, Gemma 4 12B, a Storage Bucket) until the model changes.
 
 | Size | Download per visitor | 100 visitors | 1,000 visitors |
 |---|---|---|---|
 | XS (default) | 0.98 GB | 98 GB | 0.98 TB |
 | S | 2.3 GB | 230 GB | 2.3 TB |
 | M | 4.6 GB | 460 GB | 4.6 TB |
-| L | 5.5 GB | 550 GB | 5.5 TB |
+| L | 6.4 GB | 640 GB | 6.4 TB |
 
 Most visitors use XS; the language model loads only when a question needs it, so visitors who only run models download nothing.
 

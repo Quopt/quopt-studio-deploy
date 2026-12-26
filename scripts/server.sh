@@ -13,7 +13,7 @@
 #   scripts/server.sh haproxy         print what to paste into HAProxy, with this install's port
 #
 #   QS_DIR         the install folder (default /data/quopt-studio)
-#   QS_FETCH       extra options for app/tools/fetch_vendor.py, e.g. "--with-8b --with-l" for M and L
+#   QS_FETCH       extra options for app/tools/fetch_vendor.py, e.g. "--with-m" for size M
 #   QS_NO_FETCH=1  skip fetch_vendor.py (nothing new to download)
 #
 # The weights are checked against the SHA-256 that Hugging Face publishes, after every
@@ -104,7 +104,7 @@ if [ "${QS_NO_FETCH:-0}" != 1 ]; then
   case " ${QS_FETCH:-} $(setting QS_MODELS) " in *" --with-xl "*|*" xl "*|*" XL "*) echo "  Note: assistant size XL no longer exists; the setting for it is ignored." ;; esac
   QS_FETCH=$(printf '%s' " ${QS_FETCH:-} " | sed -e 's/ --with-xl / /g' -e 's/^ *//' -e 's/ *$//')
   # shellcheck disable=SC2086
-  [ -n "$QS_FETCH" ] || { [ "$(setting QS_MODELS)" = all ] && QS_FETCH="--with-8b --with-l"; }
+  [ -n "$QS_FETCH" ] || { [ "$(setting QS_MODELS)" = all ] && QS_FETCH="--with-m"; }
   python3 app/tools/fetch_vendor.py ${QS_FETCH:-}
 fi
 

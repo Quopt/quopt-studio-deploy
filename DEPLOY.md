@@ -26,7 +26,7 @@ sudo usermod -aG docker "$USER"                      # then log out and in again
 Also check two things:
 
 - **DNS:** your host name points at this server.
-- **Disk space:** about 8 GB in `/data` for the XS and S weights, the site and the image. The M and L sizes need 11 GB more.
+- **Disk space:** about 8 GB in `/data` for the XS and S weights, the site and the image. Size M needs 6.4 GB more.
 
 ## 2. The questions the installer asks
 
@@ -46,7 +46,7 @@ Have the answers ready. The installer suggests nothing; the examples are those o
 | 9 | Terms of use of the site, a link (empty: the app's own terms page) | no | `https://www.quopt.com/terms/` |
 | 10 | Where visitors find the source code (empty: the Quopt Studio project; give your own if you changed the code, AGPL-3.0) | no | `https://github.com/Quopt/quopt-studio` |
 | 11 | Your own search engine for the assistant, an https URL with `{q}` (empty: only the built-in reference sources, such as Wikipedia) | no | `https://search.example.org/search?q={q}&format=json` |
-| 12 | Language models: `xs-s` (5.8 GB) or `all` (also M and L, 17 GB) | no, xs-s | `xs-s` |
+| 12 | Language models: `xs-s` (5.8 GB) or `all` (also M, 12 GB) | no, xs-s | `xs-s` |
 
 At the end it shows a summary and asks whether to go on; `n` stops it without changing anything. The answers are saved in `/data/quopt-studio/deployments/.env`. Running the installer again shows them in `[brackets]` and keeps them when you press Enter.
 
@@ -164,7 +164,7 @@ The script pulls the repositories, starting with this one, so a newer script run
 | `scripts/server.sh haproxy` | Prints step 4 with this installation's host name and ports. |
 | `scripts/server.sh stop` | Stops the container. The files stay. |
 | `QS_NO_FETCH=1 scripts/server.sh` | Updates without checking `vendor/`. This is faster when only code changed. |
-| `QS_FETCH="--with-8b --with-l" scripts/server.sh` | Also fetches the M and L weights. |
+| `QS_FETCH="--with-m" scripts/server.sh` | Also fetches the weights of size M. |
 
 ## Security
 
